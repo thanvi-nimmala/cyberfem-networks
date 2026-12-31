@@ -1,7 +1,7 @@
 // Sound design, synthesized live with the Web Audio API (no audio files).
 // Off by default; the SOUND button in the browser chrome turns it on.
 
-export const SFX = (() => {
+const SFX = (() => {
   let ctx = null, master = null, verb = null, ambient = null, chirpTimer = null;
   let on = false;
 
@@ -41,7 +41,7 @@ export const SFX = (() => {
 
   // One enveloped oscillator. Everything else is built from this and noise().
   function blip({ freq = 440, to = null, wave = 'sine', t = 0, dur = 0.12, vol = 0.12, cutoff = 8000, echo = 0.4 }) {
-    if (!on || !ctx) return;
+    if (!on) return;
     const s = now() + t;
     const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
     o.type = wave;
@@ -100,7 +100,7 @@ export const SFX = (() => {
       const n = 2 + Math.floor(Math.random() * 4);
       const base = SCALE[5 + Math.floor(Math.random() * 5)];
       for (let i = 0; i < n; i++) blip({ freq: base * (i % 2 ? 1.5 : 1), t: i * 0.06, dur: 0.05, vol: 0.025, wave: 'square', cutoff: 3000, echo: 0.8 });
-      chirpTimer = setTimeout(chirp, 14000 + Math.random() * 16000);
+      chirpTimer = setTimeout(chirp, 5000 + Math.random() * 7000);
     };
     chirpTimer = setTimeout(chirp, 3500);
   }
@@ -128,7 +128,6 @@ export const SFX = (() => {
   /* ---------- Public API ---------- */
   return {
     get on() { return on; },
-    blip, noise, // rooms compose their own sounds from these
 
     resume() { if (ctx && ctx.state !== 'running') ctx.resume(); },
 
